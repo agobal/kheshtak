@@ -1,48 +1,235 @@
 <!DOCTYPE html>
-<html lang="fa">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>جستجوی اشعار گنجور</title>
+  <meta charset="UTF-8" />
+  <title>My Joke Archive</title>
   <style>
-    body { font-family: sans-serif; text-align: center; margin: 50px; direction: rtl; }
-    input { width: 300px; padding: 8px; }
-    button { padding: 8px 12px; }
-    .result { margin: 20px auto; max-width: 600px; text-align: right; }
-    .poem-title { font-weight: bold; margin-top: 15px; }
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: 0.5rem; }
+    .section { margin: 2rem 0; }
+    .search-bar { margin: 1rem 0; }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 0.5rem; font-size: 1rem; box-sizing: border-box;
+    }
+    textarea { min-height: 120px; }
+    .joke { border-bottom: 1px solid #ddd; padding: 1rem 0; }
+    .joke-title { font-weight: bold; font-size: 1.1rem; margin-bottom: 0.25rem; }
+    .tags { font-size: 0.85rem; color: #666; margin-top: 0.25rem; }
+    .rating { font-size: 0.9rem; color: #444; margin-top: 0.25rem; }
+    .btn {
+      display: inline-block;
+      margin-top: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      border: 1px solid #333;
+      border-radius: 4px;
+      background: #f5f5f5;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn:hover { background: #e8e8e8; }
+    pre { white-space: pre-wrap; }
   </style>
 </head>
 <body>
-  <h1>جستجو در اشعار گنجور</h1>
-  <input type="text" id="searchInput" placeholder="عبارت مورد نظر را وارد کنید">
-  <button onclick="searchPoems()">جستجو</button>
+  <h1>My Joke Archive</h1>
+  <p>A place to store all the jokes I know and hear.</p>
 
-  <div id="results" class="result"></div>
+  <!-- Browse/Search Section -->
+  <div class="section">
+    <h2>Browse jokes</h2>
+    <div class="search-bar">
+      <input id="search" type="text" placeholder="Search by text, title, or tag..." />
+    </div>
+    <div id="jokes-container">Loading jokes...</div>
+  </div>
+
+  <!-- Add Joke Helper Section -->
+  <div class="section">
+    <h2>Add a new joke (helper)</h2>
+    <p>This doesn’t save automatically. It generates JSON you can paste into <code>jokes.json</code> in GitHub.</p>
+
+    <label>
+      Title:<br />
+      <input id="new-title" type="text" />
+    </label>
+    <br /><br />
+
+    <label>
+      Joke text:<br />
+      <textarea id="new-text"></textarea>
+    </label>
+    <br /><br />
+
+    <label>
+      Tags (comma-separated):<br />
+      <input id="new-tags" type="text" placeholder="engineer, bar, short" />
+    </label>
+    <br /><br />
+
+    <label>
+      Source:<br />
+      <input id="new-source" type="text" placeholder="Heard from X, 2025-01-01" />
+    </label>
+    <br /><br />
+
+    <label>
+      Language code:<br />
+      <input id="new-language" type="text" placeholder="en, fa, ..." />
+    </label>
+    <br /><br />
+
+    <label>
+      Rating (1–5):<br />
+      <select id="new-rating">
+        <option value="5">5 - 🤣🤣🤣</option>
+        <option value="4">4 - 😄</option>
+        <option value="3" selected>3 - 🙂</option>
+        <option value="2">2 - 😐</option>
+        <option value="1">1 - 😶</option>
+      </select>
+    </label>
+    <br /><br />
+
+    <button class="btn" id="generate-json">Generate JSON snippet</button>
+
+    <br /><br />
+    <label>
+      JSON snippet to copy into <code>jokes.json</code>:<br />
+      <textarea id="output-json" readonly></textarea>
+    </label>
+  </div>
 
   <script>
-    async function searchPoems() {
-      const query = document.getElementById("searchInput").value.trim();
-      if (!query) return;
+    const jokesContainer = document.getElementById('jokes-container');
+    const searchInput = document.getElementById('search');
+    let jokes = [];
 
-      const response = await fetch(`https://api.ganjoor.net/api/ganjoor/poems/search?query=${encodeURIComponent(query)}`);
-      const data = await response.json();
-
-      const resultsDiv = document.getElementById("results");
-      resultsDiv.innerHTML = "";
-
-      if (data.poems && data.poems.length > 0) {
-        data.poems.forEach(poem => {
-          const poemDiv = document.createElement("div");
-          poemDiv.innerHTML = `
-            <div class="poem-title">${poem.title}</div>
-            <div>${poem.verses.slice(0, 2).map(v => v.text).join("<br>")}...</div>
-            <a href="https://ganjoor.net${poem.url}" target="_blank">ادامه شعر</a>
-          `;
-          resultsDiv.appendChild(poemDiv);
-        });
-      } else {
-        resultsDiv.innerHTML = "هیچ شعری یافت نشد.";
+    async function loadJokes() {
+      try {
+        const res = await fetch('jokes.json');
+        jokes = await res.json();
+        renderJokes(jokes);
+      } catch (e) {
+        jokesContainer.textContent = 'Failed to load jokes.';
+        console.error(e);
       }
     }
+
+    function renderJokes(list) {
+      if (!list.length) {
+        jokesContainer.textContent = 'No jokes found.';
+        return;
+      }
+
+      jokesContainer.innerHTML = '';
+      list.forEach(joke => {
+        const div = document.createElement('div');
+        div.className = 'joke';
+
+        const title = document.createElement('div');
+        title.className = 'joke-title';
+        title.textContent = (joke.id != null ? `#${joke.id} – ` : '') +
+                            (joke.title || '(Untitled joke)');
+
+        const text = document.createElement('pre');
+        text.textContent = joke.text;
+
+        const metaParts = [];
+        if (joke.tags && joke.tags.length) metaParts.push(`Tags: ${joke.tags.join(', ')}`);
+        if (joke.source) metaParts.push(`Source: ${joke.source}`);
+        if (joke.language) metaParts.push(`Language: ${joke.language}`);
+        if (metaParts.length) {
+          const meta = document.createElement('div');
+          meta.className = 'tags';
+          meta.textContent = metaParts.join(' • ');
+          div.appendChild(meta);
+        }
+
+        if (joke.rating != null) {
+          const rating = document.createElement('div');
+          rating.className = 'rating';
+          rating.textContent = `Rating: ${joke.rating}/5`;
+          div.appendChild(rating);
+        }
+
+        div.appendChild(title);
+        div.appendChild(text);
+
+        jokesContainer.appendChild(div);
+      });
+    }
+
+    function filterJokes(query) {
+      const q = query.toLowerCase().trim();
+      if (!q) {
+        renderJokes(jokes);
+        return;
+      }
+
+      const filtered = jokes.filter(j => {
+        const fields = [
+          (j.title || ''),
+          (j.text || ''),
+          (j.tags || []).join(' '),
+          (j.source || ''),
+          (j.language || '')
+        ].join(' ').toLowerCase();
+        return fields.includes(q);
+      });
+
+      renderJokes(filtered);
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      filterJokes(e.target.value);
+    });
+
+    // --- Add Joke Helper ---
+
+    const newTitle = document.getElementById('new-title');
+    const newText = document.getElementById('new-text');
+    const newTags = document.getElementById('new-tags');
+    const newSource = document.getElementById('new-source');
+    const newLanguage = document.getElementById('new-language');
+    const newRating = document.getElementById('new-rating');
+    const generateBtn = document.getElementById('generate-json');
+    const outputJson = document.getElementById('output-json');
+
+    function getNextId() {
+      if (!jokes.length) return 1;
+      const ids = jokes
+        .map(j => j.id)
+        .filter(id => typeof id === 'number' && !isNaN(id));
+      if (!ids.length) return 1;
+      return Math.max(...ids) + 1;
+    }
+
+    generateBtn.addEventListener('click', () => {
+      const id = getNextId();
+      const title = newTitle.value.trim();
+      const text = newText.value.trim();
+      const tags = newTags.value
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+      const source = newSource.value.trim();
+      const language = newLanguage.value.trim();
+      const rating = parseInt(newRating.value, 10);
+
+      const jokeObj = {
+        id,
+        title,
+        text,
+        tags,
+        source,
+        language,
+        rating
+      };
+
+      outputJson.value = JSON.stringify(jokeObj, null, 2);
+    });
+
+    loadJokes();
   </script>
 </body>
 </html>
