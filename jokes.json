@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "Two engineers in a bar",
+    "text": "Two engineers walk into a bar...",
+    "tags": ["engineer", "bar"],
+    "source": "Heard from X, 2024-01-02",
+    "language": "en",
+    "rating": 4
+  },
+  {
+    "id": 2,
+    "title": "Persian dad joke",
+    "text": "Your second joke here...",
+    "tags": ["persian", "dad joke"],
+    "source": "From my uncle",
+    "language": "fa",
+    "rating": 5
+  }
+]
