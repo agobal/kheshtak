@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ganjoor Line Search</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="hero">
+        <h1>Ganjoor Line Search</h1>
+        <p>
+          Enter one line of poetry and find the closest matching lines in Ganjoor.
+        </p>
+      </section>
+
+      <section class="search-box">
+        <form id="search-form">
+          <label for="query">Poetry line</label>
+          <input
+            id="query"
+            name="query"
+            type="text"
+            placeholder="Type one line..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Search</button>
+        </form>
+      </section>
+
+      <section id="status" class="status" aria-live="polite"></section>
+      <section id="results" class="results"></section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

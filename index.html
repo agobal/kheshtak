@@ -1,48 +1,39 @@
-<!DOCTYPE html>
-<html lang="fa">
-<head>
-  <meta charset="UTF-8">
-  <title>جستجوی اشعار گنجور</title>
-  <style>
-    body { font-family: sans-serif; text-align: center; margin: 50px; direction: rtl; }
-    input { width: 300px; padding: 8px; }
-    button { padding: 8px 12px; }
-    .result { margin: 20px auto; max-width: 600px; text-align: right; }
-    .poem-title { font-weight: bold; margin-top: 15px; }
-  </style>
-</head>
-<body>
-  <h1>جستجو در اشعار گنجور</h1>
-  <input type="text" id="searchInput" placeholder="عبارت مورد نظر را وارد کنید">
-  <button onclick="searchPoems()">جستجو</button>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ganjoor Line Search</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="hero">
+        <h1>Ganjoor Line Search</h1>
+        <p>
+          Enter one line of poetry and find the closest matching lines in Ganjoor.
+        </p>
+      </section>
 
-  <div id="results" class="result"></div>
+      <section class="search-box">
+        <form id="search-form">
+          <label for="query">Poetry line</label>
+          <input
+            id="query"
+            name="query"
+            type="text"
+            placeholder="Type one line..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Search</button>
+        </form>
+      </section>
 
-  <script>
-    async function searchPoems() {
-      const query = document.getElementById("searchInput").value.trim();
-      if (!query) return;
+      <section id="status" class="status" aria-live="polite"></section>
+      <section id="results" class="results"></section>
+    </main>
 
-      const response = await fetch(`https://api.ganjoor.net/api/ganjoor/poems/search?query=${encodeURIComponent(query)}`);
-      const data = await response.json();
-
-      const resultsDiv = document.getElementById("results");
-      resultsDiv.innerHTML = "";
-
-      if (data.poems && data.poems.length > 0) {
-        data.poems.forEach(poem => {
-          const poemDiv = document.createElement("div");
-          poemDiv.innerHTML = `
-            <div class="poem-title">${poem.title}</div>
-            <div>${poem.verses.slice(0, 2).map(v => v.text).join("<br>")}...</div>
-            <a href="https://ganjoor.net${poem.url}" target="_blank">ادامه شعر</a>
-          `;
-          resultsDiv.appendChild(poemDiv);
-        });
-      } else {
-        resultsDiv.innerHTML = "هیچ شعری یافت نشد.";
-      }
-    }
-  </script>
-</body>
+    <script src="/static/app.js"></script>
+  </body>
 </html>
